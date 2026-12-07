@@ -20,6 +20,9 @@
         }
         .text-glow { text-shadow: 0 0 20px rgba(6, 182, 212, 0.5); }
     </style>
+    <!-- SCC central environment + API client -->
+    <script src="../../js/config.js"></script>
+    <script src="../../js/api.js"></script>
 </head>
 <body class="p-4 md:p-12">
 
@@ -140,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         // --- PART A: LOAD PROFILE DETAILS ---
-        const response = await fetch(`https://scc-r1co.onrender.com/api/students/${globalStudentId}`);
+        const response = await fetch(`${SCC_API_BASE}/students/${globalStudentId}`);
         if (!response.ok) throw new Error("Database Node Unreachable");
         
         const student = await response.json();
@@ -149,11 +152,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('userRole').innerText = student.role || "Verified Student";
         
         const img = student.profileImage || student.profile_image || 'user.png';
-        document.getElementById('userImg').src = `https://scc-r1co.onrender.com/images/${img}`;
+        document.getElementById('userImg').src = `${SCC_IMAGE_BASE}/images/${img}`;
 
         // --- PART B: CHECK PARTNER RELATIONSHIP ---
         if (session && session.role === 'PARTNER') {
-            const relResp = await fetch(`https://scc-r1co.onrender.com/api/students/${globalStudentId}/check-app?partnerEmail=${session.email}`);
+            const relResp = await fetch(`${SCC_API_BASE}/students/${globalStudentId}/check-app?partnerEmail=${session.email}`);
             if (relResp.ok) {
                 const appData = await relResp.json();
                 if (appData.hasApplied) {
@@ -180,13 +183,13 @@ async function downloadResume() {
     try {
         // Lead Tracking (Wait for it)
         if (session && session.role === 'PARTNER') {
-            await fetch(`https://scc-r1co.onrender.com/api/admin/track-lead?studentId=${globalStudentId}&partnerEmail=${session.email}`, {
+            await fetch(`${SCC_API_BASE}/admin/track-lead?studentId=${globalStudentId}&partnerEmail=${session.email}`, {
                 method: 'POST'
             });
         }
 
         // Final Download URL
-        window.open(`https://scc-r1co.onrender.com/api/students/${globalStudentId}/resume`, '_blank');
+        window.open(`${SCC_API_BASE}/students/${globalStudentId}/resume`, '_blank');
     } catch (err) {
         console.error("Sync Error:", err);
     }
@@ -206,7 +209,7 @@ async function saveToWatchlist() {
     };
 
     try {
-        const response = await fetch('https://scc-r1co.onrender.com/api/partners/watchlist/add', {
+        const response = await fetch(SCC_API_BASE + '/partners/watchlist/add', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(watchlistData)
@@ -257,7 +260,7 @@ async function applyForJob() {
     };
 
     try {
-        const response = await fetch('https://scc-r1co.onrender.com/api/students/apply', {
+        const response = await fetch(SCC_API_BASE + '/students/apply', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(applicationData)

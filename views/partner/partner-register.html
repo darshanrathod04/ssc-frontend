@@ -13,6 +13,9 @@
         .input-node:focus { border-color: #06b6d4; outline: none; box-shadow: 0 0 15px rgba(6, 182, 212, 0.2); }
         .disabled-btn { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
     </style>
+    <!-- SCC central environment + API client -->
+    <script src="../../js/config.js"></script>
+    <script src="../../js/api.js"></script>
 </head>
 <body class="flex items-center justify-center min-h-screen p-6">
 
@@ -72,7 +75,7 @@
             document.getElementById('otpBtn').innerText = "SENDING...";
             
             try {
-                const response = await fetch('https://scc-r1co.onrender.com/api/partners/send-otp', {
+                const response = await fetch(SCC_API_BASE + '/partners/send-otp', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email })
@@ -94,7 +97,7 @@
             
             if(code.length === 6) {
                 try {
-                    const response = await fetch('https://scc-r1co.onrender.com/api/partners/verify-otp', {
+                    const response = await fetch(SCC_API_BASE + '/partners/verify-otp', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ email, code })
@@ -123,7 +126,7 @@
                 status: 'PENDING_ADMIN_APPROVAL'
             };
 
-            const response = await fetch('https://scc-r1co.onrender.com/api/partners/register', {
+            const response = await fetch(SCC_API_BASE + '/partners/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(partnerData)

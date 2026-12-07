@@ -1,7 +1,8 @@
 /**
  * SCC AUTHENTICATION & MULTI-TIER REDIRECTION PROTOCOL
- * Version: 2.1.0 - Stable
- * Author: Darshan Rathod
+ * Version: 3.0.0 - Central API client + JWT session
+ *
+ * Requires: config.js and api.js loaded before this file.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -17,59 +18,49 @@ document.addEventListener("DOMContentLoaded", () => {
             const password = document.getElementById('loginPassword').value;
 
             try {
-                // 2. Handshake with the Backend API
-                const response = await fetch('https://scc-r1co.onrender.com/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
+                // 2. Handshake with the Backend API (via central client)
+                const data = await SCCApi.post('/auth/login', { email, password });
 
-                const data = await response.json();
+                // 3. PERSISTENCE: Create the Unified Session Node
+                //    (token is now stored so every later request is authenticated)
+                const userNode = {
+                    token: data.token || null,
+                    fullName: data.fullName || data.name,
+                    email: data.email,
+                    role: data.role,
+                    id: data.id || data.userId,
+                    xp: data.experiencePoints || 0,
+                    profileImage: data.profileImage || null
+                };
 
-                if (response.ok) {
-                    // 3. PERSISTENCE: Create the Unified Session Node
-                    const userNode = {
-                        fullName: data.fullName || data.name,
-                        email: data.email,
-                        role: data.role,
-                        id: data.id || data.userId,
-                        xp: data.experiencePoints || 0,
-                        profileImage: data.profileImage || null
-                        
-                    };
-                    
-                    localStorage.setItem('scc_user', JSON.stringify(userNode));
+                localStorage.setItem('scc_user', JSON.stringify(userNode));
 
-                    // 4. TRI-TIER REDIRECTION ENGINE
-                    // Priority 1: The Singular Admin (The Founder)
-                    const founderEmail = "darshanmrathod.2005@gmail.com";
+                // 4. TRI-TIER REDIRECTION ENGINE
+                // Priority 1: The Singular Admin (The Founder)
+                // TODO(security): remove this frontend role check once the
+                // backend enforces ADMIN-only access on /api/admin/** via JWT.
+                const founderEmail = "darshanmrathod.2005@gmail.com";
 
-if (
-    userNode.email?.trim().toLowerCase() === founderEmail.toLowerCase()
-) {
-
-    alert("Founder Authority Recognized. Accessing Admin Mainframe...");
-
-    window.location.href = '../admin/admin.html';
-
-} 
-                    // Priority 2: Multi-User Organizers
-                    else if (userNode.role === 'ORGANIZER') {
-                        alert(`Welcome, ${userNode.fullName}. Opening Organizer Dashboard...`);
-                        window.location.href = '../org/organizer-dash.html';
-                    } 
-                    // Priority 3: General Students
-                    else {
-                        alert(`Student Sync Successful. Welcome to the Nexus.`);
-                        window.location.href = '../student/main.html';
-                    }
-
-                } else {
-                    alert("Authorization Failed: " + (data.message || "Invalid Node Credentials."));
+                if (
+                    userNode.email?.trim().toLowerCase() === founderEmail.toLowerCase()
+                ) {
+                    alert("Founder Authority Recognized. Accessing Admin Mainframe...");
+                    window.location.href = '../admin/admin.html';
                 }
+                // Priority 2: Multi-User Organizers
+                else if (userNode.role === 'ORGANIZER') {
+                    alert(`Welcome, ${userNode.fullName}. Opening Organizer Dashboard...`);
+                    window.location.href = '../org/organizer-dash.html';
+                }
+                // Priority 3: General Students
+                else {
+                    alert(`Student Sync Successful. Welcome to the Nexus.`);
+                    window.location.href = '../student/main.html';
+                }
+
             } catch (error) {
-                console.error("Critical System Error:", error);
-                alert("Mainframe Offline: Ensure your Spring Boot server is running on port 8080.");
+                console.error("Login failed:", error);
+                alert("Authorization Failed: " + (error.message || "Invalid Node Credentials."));
             }
         });
     }
@@ -79,7 +70,7 @@ if (
 
     if (sessionData && authContainer) {
         const displayName = sessionData.fullName;
-        
+
         authContainer.innerHTML = `
             <div class="flex items-center gap-4">
                 <span class="text-cyan-400 font-black text-[10px] tracking-widest uppercase">
@@ -90,9 +81,9 @@ if (
                 </button>
             </div>
         `;
-        
+
         document.getElementById('logoutBtn').addEventListener('click', () => {
-            localStorage.clear(); 
+            localStorage.clear();
             alert("Session Terminated. Identity Secured.");
             window.location.href = '../auth/login.html';
         });

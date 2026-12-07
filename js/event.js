@@ -1,5 +1,5 @@
 
-const EVENT_API = "https://scc-r1co.onrender.com/api/events";
+const EVENT_API = SCC_API_BASE + "/events";
 
 const scc_user = JSON.parse(localStorage.getItem('scc_user'));
 
@@ -350,7 +350,7 @@ async function syncNodeData() {
     if (!user || !user.id) return;
 
     try {
-        const res = await fetch(`/api/wallet/${user.id}/sync`);
+        const res = await fetch(`${SCC_API_BASE}/api/wallet/${user.id}/sync`);
         if (res.ok) {
             const freshData = await res.json();
             

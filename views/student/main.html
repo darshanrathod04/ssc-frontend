@@ -7,6 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SCC central environment + API client -->
+    <script src="../../js/config.js"></script>
+    <script src="../../js/api.js"></script>
 </head>
 <body class="bg-slate-950 text-white selection:bg-cyan-500 selection:text-slate-900 overflow-x-hidden">
 
@@ -323,7 +326,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 3. RANKINGS SYNC (Leaderboard)
     const leaderContainer = document.getElementById('leaderboardContainer');
     try {
-        const res = await fetch('https://scc-r1co.onrender.com/api/students/leaderboard');
+        const res = await fetch(SCC_API_BASE + '/students/leaderboard');
         const data = await res.json();
         const students = data.filter(s => s.role === 'STUDENT').slice(0, 5);
         leaderContainer.innerHTML = students.map((s, i) => `
@@ -415,7 +418,7 @@ function syncProfileIdentity(user) {
     // Use the image from the database session
     if (user.profileImage) {
         // Points to your Java ResourceHandler path (/images/)
-        profileImg.src = `https://scc-r1co.onrender.com/images/${user.profileImage}?t=${new Date().getTime()}`;
+        profileImg.src = `${SCC_IMAGE_BASE}/images/${user.profileImage}?t=${new Date().getTime()}`;
     }
 }
 

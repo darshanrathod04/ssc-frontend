@@ -11,7 +11,7 @@ if (!scc_user) {
     window.location.href = "../auth/login.html";
 }
 
-const INTERNSHIP_API = "https://scc-r1co.onrender.com/api/internships";
+const INTERNSHIP_API = SCC_API_BASE + "/internships";
 
 document.addEventListener("DOMContentLoaded", async () => {
     // 2. IDENTITY RESOLUTION
@@ -267,7 +267,7 @@ async function applyForInternship(internshipId) {
 
     try {
         // This targets the internship_registrations table in your DB
-        const response = await fetch(`/api/internships/${internshipId}/apply/${user.id}`, {
+        const response = await fetch(`${SCC_API_BASE}/api/internships/${internshipId}/apply/${user.id}`, {
             method: 'POST'
         });
 

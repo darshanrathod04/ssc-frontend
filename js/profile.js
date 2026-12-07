@@ -3,7 +3,7 @@
  * Architecture Engine Architecture V2.1 - Clean Async DTO Implementation
  */
 
-const BACKEND_BASE = "https://scc-r1co.onrender.com/api/students";
+const BACKEND_BASE = SCC_API_BASE + "/students";
 
 document.addEventListener("DOMContentLoaded", async () => {
     // 1. EXTRACT CRITICAL USER SESSION CACHE
@@ -67,7 +67,7 @@ function renderProfileUI(data) {
     const profileImg = document.getElementById('profileImage');
     if (profileImg && data.profileImage) {
         const timestampBuster = new Date().getTime();
-        profileImg.src = `https://scc-r1co.onrender.com/images/${data.profileImage}?v=${timestampBuster}`;
+        profileImg.src = `${SCC_IMAGE_BASE}/images/${data.profileImage}?v=${timestampBuster}`;
     }
 
     // RENDER SYSTEM SKILLS LIST

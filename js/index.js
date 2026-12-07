@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadLeaderboard() {
     try {
-        const res = await fetch("https://scc-r1co.onrender.com/api/students/leaderboard");
+        const res = await fetch(SCC_API_BASE + "/students/leaderboard");
         if (!res.ok) throw new Error("Mainframe connection failed");
         const topStudents = await res.json();
         
@@ -79,30 +79,11 @@ async function loadLeaderboard() {
     }
 }
 
-function openMap(type) {
-    const modal = document.getElementById('mapModal');
-    const title = document.getElementById('locationTitle');
-    const status = document.getElementById('locationStatus');
-    const desc = document.getElementById('locationDesc');
-
-    if (!modal) return;
-
-    if (type === 'library') {
-        title.innerHTML = `Central <br><span class="text-cyan-400">Library</span>`;
-        status.innerHTML = `<span class="text-green-400 animate-pulse">● 85% Capacity</span>`;
-        desc.innerText = "North-east wing. Current peak hours detected. Floor 4 remains a silent zone.";
-    } else if (type === 'shuttle') {
-        title.innerHTML = `Campus <br><span class="text-purple-400">Shuttle</span>`;
-        status.innerHTML = `<span class="text-blue-400 animate-pulse">● Arriving in 4m</span>`;
-        desc.innerText = "Route A active: Main Gate to Girls' Hostel. Live GPS tracking established.";
-    }
-
-    modal.classList.remove('hidden');
-}
-
 /**
- * UPDATED SPATIAL DATA PROTOCOL
- * Includes Smart Wallet QR Generation
+ * SPATIAL DATA PROTOCOL (merged)
+ * Handles Library, Shuttle and Smart Wallet QR map modals.
+ * NOTE: this replaces two conflicting duplicate openMap() definitions that
+ * existed previously (the second silently overrode the first in browsers).
  */
 function openMap(type) {
     const modal = document.getElementById('mapModal');
@@ -114,11 +95,12 @@ function openMap(type) {
     if (!modal) return;
 
     if (type === 'wallet') {
-        const userId = localStorage.getItem('userId') || "NODE_UNSYNCED";
+        const session = JSON.parse(localStorage.getItem('scc_user'));
+        const userId = (session && session.id) || "NODE_UNSYNCED";
         title.innerHTML = `Smart <span class="text-cyan-400">Wallet</span>`;
         status.innerHTML = `<span class="text-cyan-400 animate-pulse">● Generating Access Key...</span>`;
         desc.innerText = "Verified access key for Node ID: " + userId + ". Scan at any campus terminal.";
-        
+
         // Expert API Call: Generates QR themed for SCC (Cyan color on Dark background)
         const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=SCC_ACCESS_${userId}&color=06b6d4&bgcolor=020617`;
         if (mapImage) {
@@ -126,10 +108,14 @@ function openMap(type) {
             mapImage.style.padding = "2rem"; // Scanner-style padding
             mapImage.style.objectFit = "contain";
         }
+    } else if (type === 'shuttle') {
+        title.innerHTML = `Campus <br><span class="text-purple-400">Shuttle</span>`;
+        status.innerHTML = `<span class="text-blue-400 animate-pulse">● Arriving in 4m</span>`;
+        desc.innerText = "Route A active: Main Gate to Girls' Hostel. Live GPS tracking established.";
     } else if (type === 'library') {
         title.innerHTML = `Central <br><span class="text-cyan-400">Library</span>`;
-        status.innerHTML = `<span class="text-green-400">● 85% Capacity</span>`;
-        desc.innerText = "North-east wing. Floor 4 remains a silent zone.";
+        status.innerHTML = `<span class="text-green-400 animate-pulse">● 85% Capacity</span>`;
+        desc.innerText = "North-east wing. Current peak hours detected. Floor 4 remains a silent zone.";
         if (mapImage) mapImage.src = "https://images.unsplash.com/photo-1503387762-592dee58c460?q=80&w=2000";
     }
 

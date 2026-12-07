@@ -1,4 +1,4 @@
-const BASE_URL = "https://scc-r1co.onrender.com/api/auth";
+const BASE_URL = SCC_API_BASE + "/auth";
 
 document.addEventListener("DOMContentLoaded", () => {
     // --- UI SESSION SYNC ---
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function pollForBroadcasts() {
     try {
-        const response = await fetch('https://scc-r1co.onrender.com/api/students/notifications');
+        const response = await fetch(SCC_API_BASE + '/students/notifications');
         const notifications = await response.json();
         
         const dock = document.getElementById('notification-dock');

@@ -1,13 +1,10 @@
 // SCC SESSION PROTOCOL: Secure Logout
+// Uses the unified "scc_user" session (single source of truth).
 function logoutUser() {
-    // 1. Clear all identity markers from the browser
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userXP');
+    // 1. Clear the unified session node from the browser
+    localStorage.removeItem('scc_user');
 
     // 2. Redirect to landing or login page
-    alert("Session Terminated. Profile Securely Logged Out.");
     window.location.href = '../auth/login.html';
 }
 

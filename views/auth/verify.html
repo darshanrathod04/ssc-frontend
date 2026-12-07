@@ -9,6 +9,9 @@
         .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); }
         .border-glow { border: 1px solid rgba(34, 211, 238, 0.3); box-shadow: 0 0 20px rgba(34, 211, 238, 0.1); }
     </style>
+    <!-- SCC central environment + API client -->
+    <script src="../../js/config.js"></script>
+    <script src="../../js/api.js"></script>
 </head>
 <body class="bg-slate-950 text-white flex items-center justify-center min-h-screen p-6">
 
@@ -71,7 +74,7 @@
                 document.getElementById('loader').classList.add('hidden');
                 document.getElementById('resultContent').classList.remove('hidden');
                 
-                // Populating data (In production, this would be a fetch() call to your backend)
+                // Populating data (In production, this would be a fetch() call to your platform)
                 document.getElementById('vID').innerText = certId;
                 document.getElementById('vStudent').innerText = "Darshan Rathod";
                 document.getElementById('vRole').innerText = "Java Architect";
