@@ -39,11 +39,14 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function pollForBroadcasts() {
+    const dock = document.getElementById('notification-dock');
+    const session = window.SCCApi ? SCCApi.getSession() : null;
+    if (!dock || !session || !session.token) {
+        return;
+    }
+
     try {
-        const response = await fetch(SCC_API_BASE + '/students/notifications');
-        const notifications = await response.json();
-        
-        const dock = document.getElementById('notification-dock');
+        const notifications = await SCCApi.get('/students/notifications');
         dock.innerHTML = notifications.map(note => `
             <div class="glass p-6 rounded-2xl border-red-500/30 bg-red-500/5 mb-4 pointer-events-auto animate-bounce-subtle">
                 <div class="flex items-center gap-3 mb-2">
@@ -59,8 +62,10 @@ async function pollForBroadcasts() {
     }
 }
 
-// Check for new broadcasts every 30 seconds
-setInterval(pollForBroadcasts, 30000);
+// Check for new broadcasts every 30 seconds only on authenticated pages with notification dock
+if (document.getElementById('notification-dock') && window.SCCApi && SCCApi.getSession()?.token) {
+    setInterval(pollForBroadcasts, 30000);
+}
 
 
 
@@ -70,6 +75,7 @@ async function sendVerificationOTP() {
     const sendBtn = document.getElementById('sendOtpBtn');
     if (!email) { alert("Email node required."); return; }
 
+    const originalText = sendBtn.innerText;
     sendBtn.innerText = "SENDING...";
     sendBtn.disabled = true;
 
@@ -82,9 +88,18 @@ async function sendVerificationOTP() {
         if (res.ok) {
             document.getElementById('otpSection').classList.remove('hidden');
             alert("MAINFRAME: Code transmitted.");
+            sendBtn.innerText = "RESEND";
+        } else {
+            const errText = await res.text();
+            alert("OTP Failed: " + (errText || `Status ${res.status}`));
+            sendBtn.innerText = originalText;
         }
-    } catch (err) { alert("Mainframe Offline."); }
-    finally { sendBtn.disabled = false; }
+    } catch (err) {
+        alert("Mainframe Offline.");
+        sendBtn.innerText = originalText;
+    } finally {
+        sendBtn.disabled = false;
+    }
 }
 
 async function verifyStudentOTP() {
